@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { LogIn, Eye, EyeOff } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "../context/AuthContext";
@@ -9,6 +9,11 @@ import logo from "../assets/logo-oscuro.png";
 
 // Solo correo y contraseña. Nadie se registra solo: las cuentas las crea la
 // dueña desde Supabase.
+
+// Desde el portafolio se llega con /login?demo: el correo y la contraseña del demo
+// ya vienen escritos y solo hay que tocar "Entrar". Son públicos a propósito: ese
+// rol solo ve datos de prueba (es_demo = true).
+const DEMO = { correo: "demo@tallergigante.com", contrasena: "123456" };
 
 // Los errores de Supabase vienen en inglés; aquí se dicen claro y con qué hacer.
 function mensajeLogin(error) {
@@ -27,8 +32,10 @@ function mensajeLogin(error) {
 
 export default function Login() {
   const { user } = useAuth();
-  const [correo, setCorreo] = useState("");
-  const [contrasena, setContrasena] = useState("");
+  const [parametros] = useSearchParams();
+  const esDemo = parametros.has("demo");
+  const [correo, setCorreo] = useState(esDemo ? DEMO.correo : "");
+  const [contrasena, setContrasena] = useState(esDemo ? DEMO.contrasena : "");
   const [verContrasena, setVerContrasena] = useState(false);
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
@@ -69,7 +76,11 @@ export default function Login() {
           style={{ "--retraso": "120ms" }}
         >
           <h1 className="px-7 pt-7 text-3xl font-bold">Entrar</h1>
-          <p className="px-7 pt-1 text-lg text-gris">Escriba su correo y su contraseña.</p>
+          <p className="px-7 pt-1 text-lg text-gris">
+            {esDemo
+              ? "Esta es la versión demo, con datos de prueba. Solo toque Entrar."
+              : "Escriba su correo y su contraseña."}
+          </p>
 
           <form onSubmit={entrar} className="flex flex-col gap-5 p-7" noValidate>
             <Campo
